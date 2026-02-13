@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Estratégico - SEDUC/CE 2026</title>
+    <style>
+        :root {
+            --primary-color: #008445; 
+            --secondary-color: #ffffff;
+            --accent-color: #f39c12;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* LOGO INTEGRADA À PÁGINA */
+        .logo-container {
+            width: 100%;
+            background: white;
+            padding: 30px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .logo-container img {
+            height: 180px; /* Tamanho ajustado para 180px conforme solicitado */
+            width: auto;
+            max-width: 90%;
+            object-fit: contain;
+        }
+
+        #game-container {
+            background: var(--secondary-color);
+            width: 95%;
+            max-width: 800px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        /* TELA DE INÍCIO */
+        #start-screen h1 {
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #start-screen p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .btn-start {
+            background: var(--primary-color);
+            color: white;
+            font-size: 1.5rem;
+            padding: 20px 60px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 132, 69, 0.3);
+        }
+
+        .btn-start:hover {
+            background: #006b38;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 132, 69, 0.5);
+        }
+
+        /* ÁREA DO QUIZ */
+        header {
+            border-bottom: 2px solid #ececec;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+        }
+
+        #stats { font-weight: bold; color: #57606f; font-size: 1rem; }
+        .progress-bar { height: 12px; background: #eee; border-radius: 6px; margin: 15px 0; overflow: hidden; }
+        #progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary-color), #2ecc71); width: 0%; transition: width 0.4s ease; }
+
+        .question-box { margin-bottom: 30px; text-align: left; }
+        .question-box h2 { font-size: 1.3rem; line-height: 1.5; color: #2d3436; }
+
+        .options-container { display: grid; gap: 15px; }
+        
+        button.option-btn {
+            background: #fff;
+            border: 2px solid #dfe6e9;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05rem;
+            transition: all 0.2s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        button.option-btn:hover:not(:disabled) { 
+            border-color: var(--primary-color);
+            background: #f0fff4;
+            transform: translateX(5px);
+        }
+
+        button.option-btn.correct { background: var(--primary-color) !important; color: white; border-color: var(--primary-color); font-weight: bold; }
+        button.option-btn.wrong { background: var(--error-color) !important; color: white; border-color: var(--error-color); }
+
+        .feedback-box, .hint-box {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .feedback-box { background: #f1f2f6; border-left: 8px solid var(--primary-color); }
+        .hint-box { background: #fff9db; border-left: 8px solid var(--accent-color); color: #856404; font-style: italic; }
+
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; gap: 20px; }
+        .btn-action { padding: 18px 25px; border-radius: 10px; cursor: pointer; font-weight: bold; border: none; flex: 1; transition: 0.2s; font-size: 1rem; }
+        .btn-hint { background: #ecf0f1; color: #2c3e50; border: 1px solid #bdc3c7; }
+        .btn-next { background: var(--primary-color); color: white; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="logo-container">
+    <img src="logo.png" alt="Logo SEDUC 2026">
+</div>
+
+<div id="game-container">
+    <div id="start-screen">
+        <h1>Simulado Diretrizes SEDUC 2026</h1>
+        <p>Instrumento de Alinhamento Estratégico para o Ano Letivo</p>
+        <button class="btn-start" onclick="startGame()">INICIAR</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <header>
+            <p id="stats">QUESTÃO <span id="current-idx">1</span>/30 | ACERTOS: <span id="score">0</span></p>
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+        </header>
+
+        <div class="question-box">
+            <h2 id="question-text">Carregando questão...</h2>
+        </div>
+        
+        <div id="options" class="options-container"></div>
+
+        <div id="hint-display" class="hint-box">
+            <strong>💡 DICA TÉCNICA:</strong> <span id="hint-text"></span>
+        </div>
+
+        <div id="feedback" class="feedback-box">
+            <strong id="result-text" style="display: block; margin-bottom: 8px; font-size: 1.1rem;"></strong>
+            <p id="commentary" style="margin: 0; font-size: 0.95rem;"></p>
+        </div>
+
+        <div class="controls">
+            <button id="hint-btn" class="btn-action btn-hint" onclick="toggleHint()">Ver Dica</button>
+            <button id="next-btn" class="btn-action btn-next hidden" onclick="nextQuestion()">Próxima Questão ➔</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2 style="color: var(--primary-color); font-size: 2rem;">Resultado Final</h2>
+        <p style="font-size: 1.2rem;">Sua pontuação no Simulado de Diretrizes foi:</p>
+        <h1 style="font-size: 5rem; margin: 20px 0; color: var(--primary-color);" id="final-score">0</h1>
+        <p style="font-size: 1rem; color: #7f8c8d;">de um total de 30 questões.</p>
+        <button class="btn-action btn-next" style="max-width: 300px; margin-top: 30px;" onclick="location.reload()">Reiniciar Simulado</button>
+    </div>
+</div>
+
+<script>
+    // Banco de dados com as 30 questões baseadas no PDF de Diretrizes 2026
+    const questions = [
+        { q: "Segundo as Diretrizes 2026, como a 'Equidade' deve ser operacionalizada na gestão escolar?", a: ["Dando o mesmo tratamento pedagógico a todos os estudantes.", "Implementando intervenções diferenciadas conforme as vulnerabilidades.", "Padronizando as avaliações de forma neutra.", "Focando apenas em alunos com alto rendimento."], correct: 1, info: "Página 18: Equidade requer reconhecer necessidades distintas para garantir resultados iguais.", hint: "Pense na justiça baseada na necessidade individual." },
+        { q: "Qual a função do PPDT no combate ao abandono escolar?", a: ["Fiscalizar a frequência de forma punitiva.", "Mediar o vínculo entre família, escola e o projeto de vida do aluno.", "Encaminhar o aluno ao mercado de trabalho.", "Apenas preencher o diário de classe."], correct: 1, info: "Página 22: O PPDT humaniza o acompanhamento e fortalece o vínculo do aluno com a escola.", hint: "Elo de ligação e acolhimento." },
+        { q: "A 'Busca Ativa Escolar' em 2026 é definida como:", a: ["Uma campanha para matrículas novas.", "Uma ação intersetorial de proteção de direitos e reinserção escolar.", "Um sorteio de vagas ociosas.", "Um censo de infraestrutura predial."], correct: 1, info: "Página 108: Envolve a rede de proteção social para garantir o direito à educação.", hint: "Garantia de direitos fora dos muros da escola." },
+        { q: "O pilar da Educação Integral no Ceará Educa Mais foca na:", a: ["Maximização apenas de competências lógicas.", "Expansão predial sem alteração curricular.", "Integração entre competências cognitivas e socioemocionais.", "Extinção das aulas de artes."], correct: 2, info: "Página 16/21: Foca no desenvolvimento do ser humano em sua totalidade.", hint: "Dimensão integral: mente e emoção." },
+        { q: "Sobre o uso de tecnologias digitais, qual a recomendação para o gestor?", a: ["Substituição do professor por softwares.", "Uso pedagógico intencional mediado pelo docente.", "Proibição total de telas.", "Uso livre sem mediação pedagógica."], correct: 1, info: "Página 144: A tecnologia deve ser meio para aprendizagem com propósito claro.", hint: "Intencionalidade pedagógica." },
+        { q: "A Gestão Democrática alcança sua maturidade quando:", a: ["O diretor centraliza o controle financeiro.", "O Grêmio e o Conselho Escolar participam deliberativamente.", "Não há normas internas na escola.", "A comunidade não participa das metas."], correct: 1, info: "Página 216: Participação coletiva gera corresponsabilidade e transparência.", hint: "Voz ativa nas instâncias colegiadas." },
+        { q: "O 'Projeto de Vida' atua no currículo como:", a: ["Disciplina facultativa sem nota.", "Espinha dorsal que conecta o aprendizado aos sonhos do aluno.", "Manual para redação de currículos.", "Substituta de aulas técnicas."], correct: 1, info: "Página 24: Promove protagonismo e escolha profissional consciente.", hint: "Protagonismo sobre o próprio futuro." },
+        { q: "Quanto à ERER, as diretrizes de 2026 estabelecem que:", a: ["O tema é exclusivo do dia 20 de novembro.", "O combate ao racismo deve ser transversal e permanente.", "Deve-se focar apenas na cultura europeia.", "A gestão não deve intervir em casos de racismo."], correct: 1, info: "Página 82: A ERER é dever ético transversal de toda a rede pública.", hint: "Ação constante e em todas as áreas." },
+        { q: "A Jornada Pedagógica Escolar é o momento de:", a: ["Repasse de informes burocráticos.", "Planejamento estratégico baseado em reflexão coletiva.", "Arrumação de estoque de merenda.", "Treinamento esportivo."], correct: 1, info: "Página 14: É o coração do planejamento estratégico do ano letivo.", hint: "Inteligência coletiva para metas." },
+        { q: "A avaliação diagnóstica inicial tem como meta:", a: ["Ranquear alunos por nota.", "Identificar lacunas para subsidiar o replanejamento pedagógico.", "Eliminar alunos com baixo rendimento.", "Testar o conhecimento dos professores."], correct: 1, info: "Página 54: Permite o ajuste do ensino ao nível real de conhecimento do aluno.", hint: "Orientar o ponto de partida do ensino." },
+        { q: "O papel do AEE é:", a: ["Reforço escolar geral.", "Garantir acessibilidade e eliminar barreiras para alunos PCD.", "Substituir a sala comum.", "Controlar a disciplina escolar."], correct: 1, info: "Pág 92: Foco em recursos de acessibilidade para inclusão plena.", hint: "Inclusão e acessibilidade." },
+        { q: "Os resultados do SPAECE devem ser usados para:", a: ["Punir professores.", "Analisar proficiências e reorientar as práticas.", "Competição entre turmas.", "Ocultar dados negativos."], correct: 1, info: "Pág 55: O dado deve servir para o monitoramento pedagógico.", hint: "O dado como guia de melhoria." },
+        { q: "A integração na Educação Profissional (EPT) significa:", a: ["Focar só no prático.", "Unir ciência, cultura e trabalho de forma indissociável.", "Reduzir carga horária de Português.", "Cursos sem vínculo com a base comum."], correct: 1, info: "Pág 42: Formação integral unindo teoria e prática profissional.", hint: "Indissociabilidade técnica e científica." },
+        { q: "A Hora-Atividade é voltada para:", a: ["Substituição de carências.", "Planejamento, estudos e avaliação da prática.", "Uso livre fora da escola.", "Reuniões sindicais apenas."], correct: 1, info: "Pág 232: Espaço vital para a qualidade do trabalho docente.", hint: "Preparar e avaliar o fazer pedagógico." },
+        { q: "O PAIC (Colaboração) em 2026 foca especialmente na:", a: ["Criação de escolas particulares.", "Alfabetização e sucesso na transição entre etapas.", "Cobrança de taxas.", "Fim do ensino fundamental."], correct: 1, info: "Pág 198: Garantia de base sólida para o sucesso posterior.", hint: "Alfabetização e continuidade." },
+        { q: "As disciplinas Eletivas visam promover:", a: ["Ocupação de tempo ocioso.", "Autonomia e aprofundamento em interesses do aluno.", "Punição de alunos lentos.", "Treinamento só para o ENEM."], correct: 1, info: "Pág 30: Permite diversificação do percurso formativo.", hint: "Autonomia e escolha do jovem." },
+        { q: "A lotação de professores em 2026 deve priorizar:", a: ["Amizades pessoais.", "Critérios técnicos e carência real de turmas.", "Sorteio de nomes.", "Indicações políticas externas."], correct: 1, info: "Pág 232: Lotação estratégica para eficiência da rede.", hint: "Critério técnico e necessidade real." },
+        { q: "O papel do NTE (Núcleo de Tecnologia) é:", a: ["Venda de chips.", "Apoiar pedagogicamente o uso das tecnologias.", "Conserto de ar-condicionado.", "Monitorar câmeras de segurança."], correct: 1, info: "Pág 145: Mediação pedagógica do uso tecnológico escolar.", hint: "Apoio ao ensino mediado por mídias." },
+        { q: "A Cultura de Paz na unidade escolar envolve:", a: ["Punições rigorosas sem diálogo.", "Mediação e resolução não violenta de conflitos.", "Câmeras dentro de cada sala.", "Ignorar casos de bullying."], correct: 1, info: "Pág 115: Exige diálogo e justiça restaurativa constante.", hint: "Mediação e diálogo restaurativo." },
+        { q: "A Educação de Jovens e Adultos (EJA) deve ser:", a: ["Infantilizada.", "Respeitosa aos saberes e vivências do trabalhador.", "Obrigatória só remota.", "Focada apenas em artes manuais."], correct: 1, info: "Pág 48: Reconhece a maturidade do público da EJA.", hint: "Andragogia (Educação para adultos)." },
+        { q: "O transporte escolar é uma política de:", a: ["Turismo.", "Garantia de acesso e permanência.", "Gasto extra opcional.", "Uso só para lazer."], correct: 1, info: "Pág 128: Condição essencial para o direito à educação.", hint: "Garantia de acesso físico à escola." },
+        { q: "A formação continuada eficaz é aquela que:", a: ["É isolada da escola.", "Reflete sobre os desafios reais da prática docente.", "É focada só em burocracia.", "Ocorre só uma vez na vida."], correct: 1, info: "Pág 225: Formação em serviço e reflexiva na prática.", hint: "Aprender sobre o próprio fazer." },
+        { q: "O Grêmio Estudantil deve ser visto como:", a: ["Oposição ao diretor.", "Parceiro no desenvolvimento do protagonismo juvenil.", "Grupo de festas apenas.", "Instância proibida pela lei."], correct: 1, info: "Pág 88: O grêmio ajuda na qualidade democrática escolar.", hint: "Voz e liderança estudantil." },
+        { q: "O Conselho Escolar tem a função de:", a: ["Fiscalizar metas e recursos da unidade.", "Gerir vida pessoal de professores.", "Não prestar contas.", "Ditar a vida dos pais."], correct: 0, info: "Pág 216: Órgão deliberativo e de controle social da escola.", hint: "Fiscalização e decisão coletiva." },
+        { q: "A alimentação escolar em 2026 prioriza:", a: ["Lanches processados.", "Segurança alimentar e agricultura familiar.", "Substituição por dinheiro.", "Venda interna de comida."], correct: 1, info: "Pág 132: Nutrição adequada para o sucesso escolar.", hint: "Saúde e fomento à economia local." },
+        { q: "A Educação Digital na rede envolve:", a: ["Redes sociais só.", "Uso ético, crítico e lógico das ferramentas.", "Eliminar os livros.", "Jogos livres."], correct: 1, info: "Pág 144: Envolve fluência digital e pensamento crítico.", hint: "Ética e fluência tecnológica." },
+        { q: "Fluxo escolar saudável significa:", a: ["Passar todos sem saber.", "Sucesso do aluno com apoio e recomposição.", "Reprovar para mostrar poder.", "Expulsar quem não aprende."], correct: 1, info: "Pág 55: Sucesso com garantia de aprendizagem real.", hint: "Aprovação com aprendizado." },
+        { q: "A infraestrutura escolar é definida como:", a: ["Gasto desnecessário.", "Ambiente educador que impacta no bem-estar.", "Algo sem importância.", "Responsabilidade só federal."], correct: 1, info: "Pág 115: Ambientes acolhedores favorecem o ensino.", hint: "O espaço físico também educa." },
+        { q: "Em casos de conflitos graves, recomenda-se:", a: ["Polícia sempre.", "Círculos restaurativos e mediação.", "Expulsão imediata.", "Transferência compulsória."], correct: 1, info: "Pág 115: Prioriza-se a restauração do vínculo e diálogo.", hint: "Restaurar relações em vez de punir." },
+        { q: "A liderança do Diretor em 2026 deve ser:", a: ["Autoritária.", "Pedagógica e mobilizadora de toda a comunidade.", "Só administrativa de papéis.", "Submissa e sem ação."], correct: 1, info: "Pág 218: O diretor mobiliza para a aprendizagem de todos.", hint: "Liderança que articula o sucesso." }
+    ];
+
+    let currentQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    function startGame() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        initGame();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initGame() {
+        currentQuestions = [...questions].sort(() => Math.random() - 0.5);
+        currentIdx = 0;
+        score = 0;
+        showQuestion();
+    }
+
+    function showQuestion() {
+        answered = false;
+        const qData = currentQuestions[currentIdx];
+        document.getElementById("current-idx").innerText = currentIdx + 1;
+        document.getElementById("score").innerText = score;
+        document.getElementById("progress-fill").style.width = ((currentIdx + 1) / 30 * 100) + "%";
+        document.getElementById("question-text").innerText = qData.q;
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+        qData.a.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.classList.add("option-btn");
+            btn.innerHTML = `<span style="font-weight:bold; margin-right:15px; color:var(--primary-color)">${String.fromCharCode(65 + index)}</span> ${opt}`;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsDiv.appendChild(btn);
+        });
+        document.getElementById("feedback").style.display = "none";
+        document.getElementById("hint-display").style.display = "none";
+        document.getElementById("hint-btn").disabled = false;
+        document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function toggleHint() {
+        if (answered) return;
+        const hintBox = document.getElementById("hint-display");
+        document.getElementById("hint-text").innerText = currentQuestions[currentIdx].hint;
+        hintBox.style.display = (hintBox.style.display === "block") ? "none" : "block";
+    }
+
+    function checkAnswer(selected, btn) {
+        if (answered) return;
+        answered = true;
+        const correct = currentQuestions[currentIdx].correct;
+        const buttons = document.querySelectorAll(".option-btn");
+        document.getElementById("hint-btn").disabled = true;
+        document.getElementById("hint-display").style.display = "none";
+        if (selected === correct) {
+            btn.classList.add("correct");
+            score++;
+            document.getElementById("result-text").innerText = "✅ RESPOSTA CORRETA";
+            document.getElementById("result-text").style.color = "var(--primary-color)";
+        } else {
+            btn.classList.add("wrong");
+            buttons[correct].classList.add("correct");
+            document.getElementById("result-text").innerText = "❌ REVISÃO NECESSÁRIA";
+            document.getElementById("result-text").style.color = "var(--error-color)";
+        }
+        document.getElementById("commentary").innerText = currentQuestions[currentIdx].info;
+        document.getElementById("feedback").style.display = "block";
+        document.getElementById("next-btn").classList.remove("hidden");
+        buttons.forEach(b => b.disabled = true);
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < 30) {
+            showQuestion();
+            document.getElementById("game-container").scrollIntoView({ behavior: 'smooth' });
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("final-score").innerText = score;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
